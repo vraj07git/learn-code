@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRYPTOCLASS</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#0d0d0d;
+    color:white;
+    display:flex;
+    height:100vh;
+    overflow:hidden;
+}
+
+/* Sidebar */
+.sidebar{
+    width:260px;
+    background:#111;
+    border-right:1px solid #222;
+    padding:20px;
+}
+
+.logo{
+    font-size:28px;
+    font-weight:bold;
+    color:#00ffcc;
+    text-align:center;
+    margin-bottom:30px;
+    letter-spacing:2px;
+}
+
+.menu button{
+    width:100%;
+    padding:15px;
+    margin-bottom:12px;
+    background:#1b1b1b;
+    color:white;
+    border:none;
+    cursor:pointer;
+    border-radius:8px;
+    transition:.3s;
+    text-align:left;
+}
+
+.menu button:hover{
+    background:#00ffcc;
+    color:black;
+    transform:translateX(5px);
+}
+
+.active{
+    background:#00ffcc !important;
+    color:black !important;
+}
+
+/* Main */
+.main{
+    flex:1;
+    overflow-y:auto;
+}
+
+header{
+    background:#141414;
+    padding:20px;
+    text-align:center;
+    border-bottom:1px solid #222;
+}
+
+header h1{
+    color:#00ffcc;
+    letter-spacing:4px;
+}
+
+.container{
+    padding:25px;
+}
+
+.card{
+    background:#171717;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 0 15px rgba(0,255,204,0.15);
+}
+
+input, textarea{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    margin-bottom:15px;
+    border:none;
+    outline:none;
+    border-radius:8px;
+    background:#252525;
+    color:white;
+}
+
+button.action{
+    background:#00ffcc;
+    color:black;
+    border:none;
+    padding:12px 20px;
+    font-weight:bold;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+button.action:hover{
+    transform:scale(1.05);
+}
+
+.output{
+    margin-top:20px;
+    background:#101010;
+    padding:20px;
+    border-radius:10px;
+    border-left:4px solid #00ffcc;
+}
+
+.steps{
+    margin-top:15px;
+}
+
+.step{
+    padding:10px;
+    margin-bottom:10px;
+    background:#222;
+    border-radius:6px;
+}
+
+.hidden{
+    display:none;
+}
+
+.matrix{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+
+    <div class="logo">CRYPTOCLASS</div>
+
+    <div class="menu">
+        <button class="active" onclick="showCipher('caesar',this)">
+            Caesar Cipher
+        </button>
+
+        <button onclick="showCipher('vigenere',this)">
+            Vigenère Cipher
+        </button>
+
+        <button onclick="showCipher('hill',this)">
+            Hill Cipher
+        </button>
+    </div>
+
+</div>
+
+<!-- Main -->
+<div class="main">
+
+<header>
+    <h1>CRYPTOCLASS</h1>
+</header>
+
+<div class="container">
+
+    <!-- Caesar -->
+    <div id="caesar" class="card">
+
+        <h2>Caesar Cipher</h2>
+
+        <textarea id="caesarText"
+        placeholder="Enter plaintext"></textarea>
+
+        <input type="number"
+        id="shift"
+        placeholder="Shift Value">
+
+        <button class="action"
+        onclick="encryptCaesar()">
+        Encrypt
+        </button>
+
+        <div id="caesarOutput" class="output"></div>
+    </div>
+
+    <!-- Vigenere -->
+    <div id="vigenere"
+    class="card hidden">
+
+        <h2>Vigenère Cipher</h2>
+
+        <textarea id="vigText"
+        placeholder="Enter plaintext"></textarea>
+
+        <input type="text"
+        id="vigKey"
+        placeholder="Enter key">
+
+        <button class="action"
+        onclick="encryptVigenere()">
+        Encrypt
+        </button>
+
+        <div id="vigOutput"
+        class="output"></div>
+
+    </div>
+
+    <!-- Hill -->
+    <div id="hill"
+    class="card hidden">
+
+        <h2>Hill Cipher (2 × 2)</h2>
+
+        <textarea id="hillText"
+        placeholder="Enter plaintext (even letters)"></textarea>
+
+        <h3>Key Matrix</h3>
+
+        <div class="matrix">
+            <input id="a" placeholder="a">
+            <input id="b" placeholder="b">
+            <input id="c" placeholder="c">
+            <input id="d" placeholder="d">
+        </div>
+
+        <button class="action"
+        onclick="encryptHill()">
+        Encrypt
+        </button>
+
+        <div id="hillOutput"
+        class="output"></div>
+
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+function showCipher(id,btn){
+
+    document.querySelectorAll(".card")
+    .forEach(c=>c.classList.add("hidden"));
+
+    document.getElementById(id)
+    .classList.remove("hidden");
+
+    document.querySelectorAll(".menu button")
+    .forEach(b=>b.classList.remove("active"));
+
+    btn.classList.add("active");
+}
+
+/* Caesar Cipher */
+
+function encryptCaesar(){
+
+    let text=document.getElementById("caesarText")
+    .value.toUpperCase();
+
+    let shift=parseInt(
+        document.getElementById("shift").value
+    );
+
+    let result="";
+    let steps="";
+
+    for(let char of text){
+
+        if(char>='A' && char<='Z'){
+
+            let original=
+            char.charCodeAt(0)-65;
+
+            let shifted=
+            (original+shift)%26;
+
+            let encrypted=
+            String.fromCharCode(
+                shifted+65
+            );
+
+            result+=encrypted;
+
+            steps+=`
+            <div class="step">
+            ${char}
+            → (${original}+${shift}) mod 26
+            = ${shifted}
+            → ${encrypted}
+            </div>
+            `;
+        }
+        else{
+            result+=char;
+        }
+    }
+
+    document.getElementById("caesarOutput")
+    .innerHTML=`
+    <h3>Encrypted Text:</h3>
+    <p>${result}</p>
+
+    <div class="steps">
+    <h3>Step-by-Step Process</h3>
+    ${steps}
+    </div>
+    `;
+}
+
+/* Vigenere Cipher */
+
+function encryptVigenere(){
+
+    let text=
+    document.getElementById("vigText")
+    .value.toUpperCase();
+
+    let key=
+    document.getElementById("vigKey")
+    .value.toUpperCase();
+
+    let result="";
+    let steps="";
+    let j=0;
+
+    for(let i=0;i<text.length;i++){
+
+        let ch=text[i];
+
+        if(ch>='A' && ch<='Z'){
+
+            let p=
+            ch.charCodeAt(0)-65;
+
+            let k=
+            key[j%key.length]
+            .charCodeAt(0)-65;
+
+            let c=(p+k)%26;
+
+            let enc=
+            String.fromCharCode(c+65);
+
+            result+=enc;
+
+            steps+=`
+            <div class="step">
+            Plain: ${ch} (${p})
+            + Key: ${key[j%key.length]} (${k})
+            <br>
+            (${p}+${k}) mod 26 = ${c}
+            → ${enc}
+            </div>
+            `;
+
+            j++;
+        }
+        else{
+            result+=ch;
+        }
+    }
+
+    document.getElementById("vigOutput")
+    .innerHTML=`
+    <h3>Encrypted Text:</h3>
+    <p>${result}</p>
+
+    <div class="steps">
+    <h3>Detailed Steps</h3>
+    ${steps}
+    </div>
+    `;
+}
+
+/* Hill Cipher */
+
+function encryptHill(){
+
+    let text=
+    document.getElementById("hillText")
+    .value.toUpperCase()
+    .replace(/[^A-Z]/g,'');
+
+    if(text.length%2!==0)
+        text+="X";
+
+    let a=parseInt(document.getElementById("a").value);
+    let b=parseInt(document.getElementById("b").value);
+    let c=parseInt(document.getElementById("c").value);
+    let d=parseInt(document.getElementById("d").value);
+
+    let result="";
+    let steps="";
+
+    for(let i=0;i<text.length;i+=2){
+
+        let p1=
+        text.charCodeAt(i)-65;
+
+        let p2=
+        text.charCodeAt(i+1)-65;
+
+        let c1=
+        (a*p1+b*p2)%26;
+
+        let c2=
+        (c*p1+d*p2)%26;
+
+        let e1=
+        String.fromCharCode(c1+65);
+
+        let e2=
+        String.fromCharCode(c2+65);
+
+        result+=e1+e2;
+
+        steps+=`
+        <div class="step">
+
+        Pair:
+        [${text[i]}, ${text[i+1]}]
+
+        <br><br>
+
+        Vector:
+        [${p1}, ${p2}]
+
+        <br><br>
+
+        Matrix:
+        [
+        [${a}, ${b}],
+        [${c}, ${d}]
+        ]
+
+        <br><br>
+
+        C1 = (${a}×${p1}) +
+             (${b}×${p2})
+             mod 26
+           = ${c1}
+           → ${e1}
+
+        <br>
+
+        C2 = (${c}×${p1}) +
+             (${d}×${p2})
+             mod 26
+           = ${c2}
+           → ${e2}
+
+        </div>
+        `;
+    }
+
+    document.getElementById("hillOutput")
+    .innerHTML=`
+    <h3>Encrypted Text:</h3>
+    <p>${result}</p>
+
+    <div class="steps">
+    <h3>Matrix Multiplication Steps</h3>
+    ${steps}
+    </div>
+    `;
+}
+</script>
+
+</body>
+</html>
